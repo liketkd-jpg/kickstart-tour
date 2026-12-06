@@ -1,5 +1,5 @@
 // KICKSTART UP 원정 — 인터넷이 약한 곳에서도 앱 화면이 열리게 저장해 둡니다.
-const CACHE='tour-v17';
+const CACHE='tour-v18';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './vendor/supabase.js', './vendor/591.supabase.js', './vendor/qrcode.js', './phrases.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   if (req.mode === 'navigate' || (sameOrigin && /\.(html|js|webmanifest)$/.test(url.pathname))) {
     // 새 버전 먼저, 안 되면 저장해 둔 것
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
     return;
   }
