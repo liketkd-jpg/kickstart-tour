@@ -27,12 +27,13 @@
   --f-num:'Space Grotesk','Pretendard Variable','Noto Sans KR',system-ui,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+/* 킥스타트업 기본: 어두운 화면. 밝은 화면은 ☀ 단추로 바꿀 때만 */
+:root:not([data-theme=light]){
   --bg:#070C1C; --card:#111934; --fg:#EEF1F8; --muted:#9AA4BD; --line:#222C4A;
   --hero:#13286B; --hero-2:#1B3384; --hero-muted:#C3CCEB;
   --soft:#1A2550; --soft-ink:#BFCBFF; --red:#E0312B; --red-soft:#3A1416; --red-ink:#FF8A84; --warn:#F2A65A; --ok:#5FD39A;
   --field:#0C1430; --field-line:#2C3760; --scrim:rgba(0,0,0,.62);
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35); --nav:rgba(13,20,44,.9); color-scheme:dark }}
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35); --nav:rgba(13,20,44,.9); color-scheme:dark }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
@@ -47,6 +48,8 @@ button,a.btn,label.btn{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .brand{font-family:var(--f-num);font-weight:700;font-size:13px;letter-spacing:.14em;display:flex;align-items:center;gap:8px}
 .brand::before{content:"";width:22px;height:22px;border-radius:7px;background:var(--hero);box-shadow:inset 0 -5px 0 var(--red)}
 .brand b{color:var(--red-ink)}
+.brand{white-space:nowrap}#topRight .linkbtn{white-space:nowrap}
+@media (max-width:420px){.brand{letter-spacing:.06em;font-size:12px;gap:6px}#topRight .linkbtn{padding-left:6px;padding-right:6px}}
 .linkbtn{background:none;border:0;color:var(--soft-ink);font-size:13px;font-weight:700;min-height:44px;padding:0 6px}
 h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
 h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em}
@@ -162,6 +165,7 @@ textarea.in{padding:12px 14px;min-height:84px;resize:vertical;line-height:1.6}
 <script src="vendor/qrcode.js"></script>
 <script src="phrases.js"></script>
 <script src="config.js"></script>
+<script>try{ if(localStorage.getItem('theme')==='"light"'||localStorage.getItem('theme')==='light') document.documentElement.dataset.theme='light'; }catch(e){}</script>
 <script>
 (() => {
 'use strict';
@@ -345,6 +349,8 @@ const EN={'일':"Sun",
 '구글 지도에서 「공유 → 링크 복사」 후 붙여 넣기':"In Google Maps: Share → Copy link, then paste",
 'AI 해설 만들기':"Write guide with AI",
 '자세한 내용':"Details",
+'어두운 화면으로':"Dark mode",
+'밝은 화면으로':"Light mode",
 '일기':"Diary",
 '일기를 불러오는 중…':"Loading your diary…",
 '나의 견학 일기':"My tour diary",
@@ -931,7 +937,10 @@ const configured = cfg.SUPABASE_URL && !/YOUR-PROJECT/.test(cfg.SUPABASE_URL) &&
 function main(...nodes){ const m=$('main'); m.replaceChildren(...nodes); }
 function langBtn(){ return h('button',{class:'linkbtn',type:'button','aria-label':LANG==='en'?'한국어로 보기':'Switch to English',style:'border:1px solid var(--line);border-radius:16px;min-height:34px;padding:0 10px;font-family:var(--f-num)',
   onclick:()=>{ store.set('lang',LANG==='en'?'ko':'en'); location.reload(); }},LANG==='en'?'한국어':'EN'); }
-function topRight(node){ $('topRight').replaceChildren(h('div',{style:'display:flex;align-items:center;gap:6px'},node||'',langBtn())); }
+function themeBtn(){ const light=document.documentElement.dataset.theme==='light';
+  return h('button',{class:'linkbtn',type:'button','aria-label':light?T('어두운 화면으로'):T('밝은 화면으로'),style:'border:1px solid var(--line);border-radius:16px;min-height:34px;min-width:34px;padding:0 8px',
+    onclick:()=>{ const nl=document.documentElement.dataset.theme!=='light'; if(nl) document.documentElement.dataset.theme='light'; else delete document.documentElement.dataset.theme; try{ localStorage.setItem('theme',nl?'light':'dark'); }catch(e){} render&&S.tour?render():location.reload(); }},light?'🌙':'☀'); }
+function topRight(node){ $('topRight').replaceChildren(h('div',{style:'display:flex;align-items:center;gap:6px'},node||'',themeBtn(),langBtn())); }
 
 /* ---------- 아이콘 ---------- */
 const ICONS={
